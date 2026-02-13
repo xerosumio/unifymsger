@@ -204,6 +204,9 @@ function createWindow(): BrowserWindow {
     configureSession(session.fromPartition(svc.partition))
   }
 
+  // Configure the built-in browser partition
+  configureSession(session.fromPartition('persist:browser'))
+
   // Load the renderer
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
@@ -283,6 +286,13 @@ app.whenReady().then(() => {
       })
 
       contents.setWindowOpenHandler(({ url }) => {
+        // Browser partition: navigate in-place for all URLs (general browsing)
+        const browserSession = session.fromPartition('persist:browser')
+        if (contents.session === browserSession) {
+          contents.loadURL(url)
+          return { action: 'deny' }
+        }
+
         // Allow Google auth / accounts flows to open as they must in a popup
         // for OAuth, but most in-app navigations should stay in the webview.
         try {

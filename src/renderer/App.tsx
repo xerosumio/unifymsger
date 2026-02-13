@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useAppStore } from './stores/app-store'
 import Sidebar from './components/Sidebar'
-import WebViewContainer from './components/WebViewContainer'
+import WebViewContainer, { BROWSER_SERVICE_ID } from './components/WebViewContainer'
+import AddressBar from './components/AddressBar'
 import Settings from './components/Settings'
 import AIPanel from './components/AIPanel'
 import QuickSwitcher from './components/QuickSwitcher'
@@ -13,6 +14,7 @@ const api = typeof window !== 'undefined' ? window.electronAPI : undefined
 export default function App() {
   const {
     setServices,
+    activeServiceId,
     setActiveServiceId,
     setSettings,
     setUnreadCount,
@@ -27,6 +29,8 @@ export default function App() {
     setUpdateReady,
     setUpdateError
   } = useAppStore()
+
+  const showAddressBar = activeServiceId === BROWSER_SERVICE_ID && !showSettings
 
   // Central keyboard shortcut handler
   useKeyboardShortcuts()
@@ -160,10 +164,13 @@ export default function App() {
       <Sidebar />
 
       {/* Content area: webviews + settings stacked with absolute positioning */}
-      <div className="flex-1 min-w-0 h-full relative">
+      <div className="flex-1 min-w-0 h-full flex flex-col relative">
+        {/* Address bar for browser mode */}
+        {showAddressBar && <AddressBar />}
+
         {/* WebViewContainer is always mounted (hidden when settings shown) */}
         <div
-          className="absolute inset-0"
+          className="flex-1 min-h-0 relative"
           style={{
             visibility: showSettings ? 'hidden' : 'visible',
             zIndex: showSettings ? 0 : 1

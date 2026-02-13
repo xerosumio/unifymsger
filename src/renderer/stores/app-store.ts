@@ -56,6 +56,12 @@ interface AppState {
   vpnServiceMap: Record<string, boolean>
   vpnError: string | null
 
+  // Browser
+  browserUrl: string
+  browserCanGoBack: boolean
+  browserCanGoForward: boolean
+  browserTitle: string
+
   // Auto-update
   updateChecking: boolean
   updateAvailable: boolean
@@ -90,6 +96,12 @@ interface AppState {
   setVpnServiceMap: (map: Record<string, boolean>) => void
   setVpnServiceEnabled: (serviceId: string, enabled: boolean) => void
   setVpnError: (error: string | null) => void
+
+  // Browser actions
+  setBrowserUrl: (url: string) => void
+  setBrowserCanGoBack: (can: boolean) => void
+  setBrowserCanGoForward: (can: boolean) => void
+  setBrowserTitle: (title: string) => void
 
   // Auto-update actions
   setUpdateChecking: (checking: boolean) => void
@@ -141,6 +153,12 @@ export const useAppStore = create<AppState>((set) => ({
   vpnServiceMap: {},
   vpnError: null,
 
+  // Browser
+  browserUrl: 'https://www.google.com',
+  browserCanGoBack: false,
+  browserCanGoForward: false,
+  browserTitle: '',
+
   // Auto-update
   updateChecking: false,
   updateAvailable: false,
@@ -184,6 +202,12 @@ export const useAppStore = create<AppState>((set) => ({
       vpnServiceMap: { ...state.vpnServiceMap, [serviceId]: enabled }
     })),
   setVpnError: (error) => set({ vpnError: error }),
+
+  // Browser actions
+  setBrowserUrl: (url) => set({ browserUrl: url }),
+  setBrowserCanGoBack: (can) => set({ browserCanGoBack: can }),
+  setBrowserCanGoForward: (can) => set({ browserCanGoForward: can }),
+  setBrowserTitle: (title) => set({ browserTitle: title }),
 
   // Auto-update actions
   setUpdateChecking: (checking) => set({ updateChecking: checking, updateError: null }),

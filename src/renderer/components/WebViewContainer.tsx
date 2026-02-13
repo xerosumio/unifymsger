@@ -287,13 +287,28 @@ interface WebViewState {
   lastNotificationTime: number
 }
 
+/** Sentinel ID for the built-in browser "service" */
+export const BROWSER_SERVICE_ID = '__browser__'
+
 export default function WebViewContainer() {
-  const { services, activeServiceId, setUnreadCount } = useAppStore()
+  const {
+    services,
+    activeServiceId,
+    setUnreadCount,
+    browserUrl,
+    setBrowserUrl,
+    setBrowserCanGoBack,
+    setBrowserCanGoForward,
+    setBrowserTitle
+  } = useAppStore()
   const webviewStates = useRef<Map<string, WebViewState>>(new Map())
   const containerRef = useRef<HTMLDivElement>(null)
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const browserWebviewRef = useRef<HTMLElement | null>(null)
+  const browserListenersAttached = useRef(false)
 
   const enabledServices = services.filter((s) => s.enabled)
+  const isBrowserActive = activeServiceId === BROWSER_SERVICE_ID
 
   // Poll webviews for notification & unread changes
   const pollWebviews = useCallback(() => {
@@ -490,6 +505,73 @@ export default function WebViewContainer() {
     return () => window.removeEventListener('request-content-extraction', handler)
   }, [activeServiceId])
 
+  // ── Browser webview: attach navigation listeners ──
+  useEffect(() => {
+    const el = browserWebviewRef.current
+    if (!el || browserListenersAttached.current) return
+
+    const webview = el as Electron.WebviewTag
+
+    const updateNavState = () => {
+      setBrowserUrl(webview.getURL())
+      setBrowserCanGoBack(webview.canGoBack())
+      setBrowserCanGoForward(webview.canGoForward())
+      setBrowserTitle(webview.getTitle())
+    }
+
+    const onDomReady = () => {
+      webview.setZoomFactor(1)
+      updateNavState()
+    }
+    const onDidNavigate = () => updateNavState()
+    const onDidNavigateInPage = () => updateNavState()
+    const onPageTitleUpdated = () => {
+      setBrowserTitle(webview.getTitle())
+    }
+
+    webview.addEventListener('dom-ready', onDomReady)
+    webview.addEventListener('did-navigate', onDidNavigate)
+    webview.addEventListener('did-navigate-in-page', onDidNavigateInPage)
+    webview.addEventListener('page-title-updated', onPageTitleUpdated)
+    browserListenersAttached.current = true
+
+    return () => {
+      webview.removeEventListener('dom-ready', onDomReady)
+      webview.removeEventListener('did-navigate', onDidNavigate)
+      webview.removeEventListener('did-navigate-in-page', onDidNavigateInPage)
+      webview.removeEventListener('page-title-updated', onPageTitleUpdated)
+      browserListenersAttached.current = false
+    }
+  }, [setBrowserUrl, setBrowserCanGoBack, setBrowserCanGoForward, setBrowserTitle])
+
+  // ── Browser webview: listen for AddressBar commands ──
+  useEffect(() => {
+    const getWebview = () => {
+      const el = browserWebviewRef.current
+      return el ? (el as Electron.WebviewTag) : null
+    }
+
+    const onNavigate = (e: Event) => {
+      const url = (e as CustomEvent).detail?.url
+      if (url) getWebview()?.loadURL(url)
+    }
+    const onGoBack = () => getWebview()?.goBack()
+    const onGoForward = () => getWebview()?.goForward()
+    const onReload = () => getWebview()?.reload()
+
+    window.addEventListener('browser-navigate', onNavigate)
+    window.addEventListener('browser-go-back', onGoBack)
+    window.addEventListener('browser-go-forward', onGoForward)
+    window.addEventListener('browser-reload', onReload)
+
+    return () => {
+      window.removeEventListener('browser-navigate', onNavigate)
+      window.removeEventListener('browser-go-back', onGoBack)
+      window.removeEventListener('browser-go-forward', onGoForward)
+      window.removeEventListener('browser-reload', onReload)
+    }
+  }, [])
+
   return (
     <div ref={containerRef} className="w-full h-full relative bg-[var(--color-bg-app)] overflow-hidden">
       {enabledServices.map((service) => (
@@ -521,8 +603,27 @@ export default function WebViewContainer() {
         </div>
       ))}
 
+      {/* Built-in browser webview */}
+      <div
+        className="absolute inset-0"
+        style={{
+          visibility: isBrowserActive ? 'visible' : 'hidden',
+          zIndex: isBrowserActive ? 1 : 0
+        }}
+      >
+        <webview
+          ref={(el: HTMLElement | null) => {
+            if (el) browserWebviewRef.current = el
+          }}
+          src={browserUrl}
+          partition="persist:browser"
+          allowpopups={true}
+          className="w-full h-full"
+        />
+      </div>
+
       {/* Empty state */}
-      {enabledServices.length === 0 && (
+      {enabledServices.length === 0 && !isBrowserActive && (
         <div className="flex items-center justify-center h-full text-[var(--color-text-muted)]">
           <div className="text-center">
             <p className="text-lg font-medium">No services enabled</p>

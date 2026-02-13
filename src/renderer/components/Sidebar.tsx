@@ -1,6 +1,7 @@
 import { useAppStore } from '../stores/app-store'
 import ServiceIcon from './ServiceIcon'
-import { Settings, Sparkles, Plus, Shield } from 'lucide-react'
+import { Settings, Sparkles, Plus, Shield, Globe } from 'lucide-react'
+import { BROWSER_SERVICE_ID } from './WebViewContainer'
 import { formatBinding, getEffectiveBinding } from '../lib/shortcuts'
 
 export default function Sidebar() {
@@ -53,6 +54,27 @@ export default function Sidebar() {
             onClick={() => handleServiceClick(service.id)}
           />
         ))}
+
+        {/* Separator */}
+        <div className="w-6 border-t border-[var(--color-border-strong)] my-0.5" />
+
+        {/* Browser button */}
+        <button
+          onClick={() => handleServiceClick(BROWSER_SERVICE_ID)}
+          className={`titlebar-no-drag relative flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 group ${
+            activeServiceId === BROWSER_SERVICE_ID && !showSettings
+              ? 'bg-sky-500/20 text-sky-400'
+              : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
+          }`}
+          title="Browser"
+        >
+          {activeServiceId === BROWSER_SERVICE_ID && !showSettings && (
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full -ml-[7px] bg-sky-400" />
+          )}
+          <div className="transition-transform duration-200 group-hover:scale-110">
+            <Globe className="w-5 h-5" />
+          </div>
+        </button>
 
         {/* Add service button */}
         <button
