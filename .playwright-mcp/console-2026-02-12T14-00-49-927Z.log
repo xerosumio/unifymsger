@@ -1,0 +1,55 @@
+[     149ms] TypeError: Cannot read properties of undefined (reading 'onSwitchService')
+    at http://localhost:5174/App.tsx:44:24
+    at Object.react_stack_bottom_frame (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:18819:20)
+    at runWithFiberInDEV (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:1249:72)
+    at commitHookEffectListMount (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9663:163)
+    at commitHookPassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9717:60)
+    at commitPassiveMountOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11292:29)
+    at recursivelyTraversePassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11262:13)
+    at commitPassiveMountOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11453:13)
+    at recursivelyTraversePassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11262:13)
+    at commitPassiveMountOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11318:13)
+[     146ms] [WARNING] %s
+
+%s
+ An error occurred in the <App> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:7217
+[     153ms] TypeError: Cannot read properties of undefined (reading 'onSwitchService')
+    at http://localhost:5174/App.tsx:44:24
+    at Object.react_stack_bottom_frame (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:18819:20)
+    at runWithFiberInDEV (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:1249:72)
+    at commitHookEffectListMount (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9663:163)
+    at commitHookPassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9717:60)
+    at reconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11525:13)
+    at recursivelyTraverseReconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11492:11)
+    at reconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11569:13)
+    at doubleInvokeEffectsOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:13591:135)
+    at runWithFiberInDEV (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:1249:72)
+[     146ms] [WARNING] %s
+
+%s
+ An error occurred in the <App> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:7217
+[     154ms] TypeError: Cannot read properties of undefined (reading 'getServices')
+    at init (http://localhost:5174/App.tsx:23:28)
+    at http://localhost:5174/App.tsx:41:5
+    at Object.react_stack_bottom_frame (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:18819:20)
+    at runWithFiberInDEV (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:1249:72)
+    at commitHookEffectListMount (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9663:163)
+    at commitHookPassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9717:60)
+    at commitPassiveMountOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11292:29)
+    at recursivelyTraversePassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11262:13)
+    at commitPassiveMountOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11453:13)
+    at recursivelyTraversePassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11262:13)
+[     154ms] TypeError: Cannot read properties of undefined (reading 'getServices')
+    at init (http://localhost:5174/App.tsx:23:28)
+    at http://localhost:5174/App.tsx:41:5
+    at Object.react_stack_bottom_frame (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:18819:20)
+    at runWithFiberInDEV (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:1249:72)
+    at commitHookEffectListMount (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9663:163)
+    at commitHookPassiveMountEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:9717:60)
+    at reconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11525:13)
+    at recursivelyTraverseReconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11492:11)
+    at reconnectPassiveEffects (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:11569:13)
+    at doubleInvokeEffectsOnFiber (http://localhost:5174/@fs/Users/horsy/allinone/node_modules/.vite/deps/react-dom_client.js?v=4c578544:13591:135)
+[     150ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5174/favicon.ico:0

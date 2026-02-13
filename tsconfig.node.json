@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "outDir": "./out/main",
+    "declaration": false
+  },
+  "include": ["src/main/**/*", "electron-vite.config.ts"]
+}
