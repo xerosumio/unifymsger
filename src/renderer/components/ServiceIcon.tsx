@@ -174,6 +174,8 @@ interface ServiceIconProps {
 }
 
 export default function ServiceIcon({ service, isActive, unreadCount, onClick }: ServiceIconProps) {
+  const { vpnStatus, vpnServiceMap } = useAppStore()
+  const isVpnActive = vpnStatus === 'connected' && vpnServiceMap[service.id] === true
   const iconColor = isActive ? SERVICE_COLORS[service.id] || '#6366f1' : '#71717a'
 
   return (
@@ -184,7 +186,7 @@ export default function ServiceIcon({ service, isActive, unreadCount, onClick }:
         backgroundColor: isActive ? `${iconColor}20` : 'transparent',
         color: iconColor
       }}
-      title={service.name}
+      title={`${service.name}${isVpnActive ? ' (VPN)' : ''}`}
     >
       {/* Active indicator bar */}
       {isActive && (
@@ -210,8 +212,17 @@ export default function ServiceIcon({ service, isActive, unreadCount, onClick }:
 
       {/* Unread badge */}
       {unreadCount > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">
+        <span className="absolute -top-0.5 right-0 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full leading-none">
           {unreadCount > 99 ? '99+' : unreadCount}
+        </span>
+      )}
+
+      {/* VPN shield badge */}
+      {isVpnActive && (
+        <span className="absolute -bottom-0.5 right-0 w-[16px] h-[16px] flex items-center justify-center bg-emerald-500 rounded-full">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-[10px] h-[10px]">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
         </span>
       )}
     </button>

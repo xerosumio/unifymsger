@@ -12,6 +12,7 @@ export interface ServiceConfig {
 }
 
 export interface AppSettings {
+  ollamaMode: 'embedded' | 'external'
   ollamaUrl: string
   ollamaModel: string
   theme: 'dark' | 'light' | 'system'
@@ -22,6 +23,8 @@ export interface AppSettings {
   keyboardShortcuts: Record<string, string> // shortcut id -> custom binding override
 }
 
+export type VpnStatus = 'disconnected' | 'connecting' | 'connected' | 'error'
+
 interface AppState {
   // Services
   services: ServiceConfig[]
@@ -30,7 +33,7 @@ interface AppState {
 
   // UI
   showSettings: boolean
-  settingsTab: 'services' | 'ai' | 'general' | 'shortcuts'
+  settingsTab: 'services' | 'ai' | 'general' | 'shortcuts' | 'vpn'
   showAIPanel: boolean
   aiPanelMode: 'summarize' | 'reply' | 'search'
   showQuickSwitcher: boolean
@@ -42,6 +45,16 @@ interface AppState {
   // Ollama
   ollamaConnected: boolean
   ollamaModels: Array<{ name: string; size: number; modified_at: string }>
+  ollamaServerStatus: 'stopped' | 'starting' | 'running' | 'error'
+  pullingModel: string | null
+  pullProgress: { status: string; total?: number; completed?: number } | null
+
+  // VPN / Outline
+  vpnStatus: VpnStatus
+  vpnPort: number
+  vpnAccessKey: string
+  vpnServiceMap: Record<string, boolean>
+  vpnError: string | null
 
   // Auto-update
   updateChecking: boolean
@@ -57,7 +70,7 @@ interface AppState {
   setActiveServiceId: (id: string) => void
   setUnreadCount: (serviceId: string, count: number) => void
   setShowSettings: (show: boolean) => void
-  setSettingsTab: (tab: 'services' | 'ai' | 'general' | 'shortcuts') => void
+  setSettingsTab: (tab: 'services' | 'ai' | 'general' | 'shortcuts' | 'vpn') => void
   setShowAIPanel: (show: boolean) => void
   setAIPanelMode: (mode: 'summarize' | 'reply' | 'search') => void
   setShowQuickSwitcher: (show: boolean) => void
@@ -66,6 +79,17 @@ interface AppState {
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void
   setOllamaConnected: (connected: boolean) => void
   setOllamaModels: (models: Array<{ name: string; size: number; modified_at: string }>) => void
+  setOllamaServerStatus: (status: 'stopped' | 'starting' | 'running' | 'error') => void
+  setPullingModel: (model: string | null) => void
+  setPullProgress: (progress: { status: string; total?: number; completed?: number } | null) => void
+
+  // VPN actions
+  setVpnStatus: (status: VpnStatus) => void
+  setVpnPort: (port: number) => void
+  setVpnAccessKey: (key: string) => void
+  setVpnServiceMap: (map: Record<string, boolean>) => void
+  setVpnServiceEnabled: (serviceId: string, enabled: boolean) => void
+  setVpnError: (error: string | null) => void
 
   // Auto-update actions
   setUpdateChecking: (checking: boolean) => void
@@ -92,6 +116,7 @@ export const useAppStore = create<AppState>((set) => ({
 
   // Settings
   settings: {
+    ollamaMode: 'embedded',
     ollamaUrl: 'http://localhost:11434',
     ollamaModel: 'llama3.2',
     theme: 'dark',
@@ -105,6 +130,16 @@ export const useAppStore = create<AppState>((set) => ({
   // Ollama
   ollamaConnected: false,
   ollamaModels: [],
+  ollamaServerStatus: 'stopped',
+  pullingModel: null,
+  pullProgress: null,
+
+  // VPN
+  vpnStatus: 'disconnected',
+  vpnPort: 0,
+  vpnAccessKey: '',
+  vpnServiceMap: {},
+  vpnError: null,
 
   // Auto-update
   updateChecking: false,
@@ -135,6 +170,20 @@ export const useAppStore = create<AppState>((set) => ({
     })),
   setOllamaConnected: (connected) => set({ ollamaConnected: connected }),
   setOllamaModels: (models) => set({ ollamaModels: models }),
+  setOllamaServerStatus: (status) => set({ ollamaServerStatus: status }),
+  setPullingModel: (model) => set({ pullingModel: model }),
+  setPullProgress: (progress) => set({ pullProgress: progress }),
+
+  // VPN actions
+  setVpnStatus: (status) => set({ vpnStatus: status }),
+  setVpnPort: (port) => set({ vpnPort: port }),
+  setVpnAccessKey: (key) => set({ vpnAccessKey: key }),
+  setVpnServiceMap: (map) => set({ vpnServiceMap: map }),
+  setVpnServiceEnabled: (serviceId, enabled) =>
+    set((state) => ({
+      vpnServiceMap: { ...state.vpnServiceMap, [serviceId]: enabled }
+    })),
+  setVpnError: (error) => set({ vpnError: error }),
 
   // Auto-update actions
   setUpdateChecking: (checking) => set({ updateChecking: checking, updateError: null }),

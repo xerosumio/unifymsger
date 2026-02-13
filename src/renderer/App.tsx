@@ -103,6 +103,13 @@ export default function App() {
     api.onUpdateError((data) => {
       setUpdateError(data.message)
     })
+
+    // VPN: reload webview when proxy setting changes for a service
+    api.onReloadServiceWebview((serviceId) => {
+      window.dispatchEvent(
+        new CustomEvent('reload-webview', { detail: { serviceId } })
+      )
+    })
   }, [])
 
   // Apply theme to document

@@ -1,4 +1,5 @@
 import store from './store'
+import { OLLAMA_BASE_URL } from './ollama-service'
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -12,6 +13,10 @@ export interface OllamaModel {
 }
 
 function getBaseUrl(): string {
+  const mode = store.get('ollamaMode') || 'embedded'
+  if (mode === 'embedded') {
+    return OLLAMA_BASE_URL
+  }
   return store.get('ollamaUrl') || 'http://localhost:11434'
 }
 

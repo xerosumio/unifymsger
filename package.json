@@ -1,6 +1,6 @@
 {
   "name": "allinone",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "All-in-One Messenger - WhatsApp, Slack, Telegram, Discord & more in one app",
   "type": "module",
   "main": "./out/main/index.js",
@@ -11,6 +11,7 @@
     "package": "electron-builder"
   },
   "dependencies": {
+    "@noble/ciphers": "^2.1.1",
     "electron-store": "^10.0.1",
     "electron-updater": "^6.7.3",
     "lucide-react": "^0.475.0",
@@ -42,13 +43,40 @@
     "productName": "Unified Chat",
     "mac": {
       "category": "public.app-category.social-networking",
-      "icon": "build/icon.icns"
+      "icon": "build/icon.icns",
+      "extraResources": [
+        {
+          "from": "bin/mac/",
+          "to": "bin/",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
     },
     "win": {
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "bin/win/",
+          "to": "bin/",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
     },
     "linux": {
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "bin/linux/",
+          "to": "bin/",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
     },
     "files": [
       "out/**/*"
@@ -58,8 +86,8 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "horsyorphan",
-      "repo": "allinone"
+      "owner": "xerosumio",
+      "repo": "unifymsger"
     }
   }
 }

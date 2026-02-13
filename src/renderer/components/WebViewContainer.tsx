@@ -1,10 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../stores/app-store'
 
-// Modern Chrome user agent so services like WhatsApp don't block us
-const CHROME_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-
 // Script injected via executeJavaScript into each webview.
 // This runs in the page context (no Node.js / require available).
 // Communication back to host uses window.postMessage or direct polling.
@@ -12,6 +8,57 @@ const WEBVIEW_INJECT_SCRIPT = `
 (function() {
   if (window.__allinone_injected) return;
   window.__allinone_injected = true;
+
+  // ---- 0. Override navigator.userAgentData ----
+  // Safety-net: hide the "Electron" brand from the User-Agent Client Hints
+  // JS API so WhatsApp / Telegram don't detect a non-standard browser.
+  // Captures the GREASE brand from the REAL userAgentData before patching
+  // so it matches what Chromium sends in sec-ch-ua HTTP headers exactly.
+  try {
+    var _ob = navigator.userAgentData ? navigator.userAgentData.brands.slice() : [];
+    var _grease = null;
+    for (var _i = 0; _i < _ob.length; _i++) {
+      if (_ob[_i].brand !== 'Chromium' && _ob[_i].brand !== 'Electron' && _ob[_i].brand !== 'Google Chrome') {
+        _grease = { brand: _ob[_i].brand, version: _ob[_i].version }; break;
+      }
+    }
+    if (!_grease) _grease = { brand: 'Not)A;Brand', version: '99' };
+    var _uaMatch = navigator.userAgent.match(/Chrome\\/([\\d.]+)/);
+    var _cv = _uaMatch ? _uaMatch[1] : '132.0.0.0';
+    var _major = _cv.split('.')[0];
+    Object.defineProperty(navigator, 'userAgentData', {
+      value: {
+        brands: [
+          _grease,
+          { brand: 'Google Chrome', version: _major },
+          { brand: 'Chromium', version: _major }
+        ],
+        mobile: false,
+        platform: 'macOS',
+        getHighEntropyValues: function() {
+          return Promise.resolve({
+            brands: [
+              _grease,
+              { brand: 'Google Chrome', version: _major },
+              { brand: 'Chromium', version: _major }
+            ],
+            mobile: false,
+            platform: 'macOS',
+            platformVersion: '15.0.0',
+            architecture: 'arm',
+            model: '',
+            uaFullVersion: _cv,
+            fullVersionList: [
+              _grease,
+              { brand: 'Google Chrome', version: _cv },
+              { brand: 'Chromium', version: _cv }
+            ]
+          });
+        }
+      },
+      configurable: true
+    });
+  } catch(e) {}
 
   // ---- 1. Notification Interceptor ----
   var OrigNotification = window.Notification;
@@ -223,7 +270,7 @@ declare global {
           src?: string
           partition?: string
           preload?: string
-          allowpopups?: string
+          allowpopups?: boolean
           webpreferences?: string
           useragent?: string
         },
@@ -292,10 +339,18 @@ export default function WebViewContainer() {
   }, [pollWebviews])
 
   // Set up webview event listeners and inject scripts
+  // Track which service IDs already have listeners attached to avoid duplicates
+  const listenersAttached = useRef<Set<string>>(new Set())
+
   useEffect(() => {
+    const cleanups: (() => void)[] = []
+
     enabledServices.forEach((service) => {
+      // Skip if listeners already attached for this service
+      if (listenersAttached.current.has(service.id)) return
+
       const state = webviewStates.current.get(service.id)
-      if (!state?.element || state.injected) return
+      if (!state?.element) return
 
       const webview = state.element as Electron.WebviewTag
 
@@ -306,21 +361,51 @@ export default function WebViewContainer() {
         state.injected = true
       }
 
-      webview.addEventListener('dom-ready', onDomReady)
-
-      // Re-inject on navigation
-      webview.addEventListener('did-navigate', () => {
+      const onDidNavigate = () => {
         state.injected = false
         state.ready = false
-      })
-      webview.addEventListener('did-finish-load', () => {
+      }
+
+      const onDidFinishLoad = () => {
         if (!state.injected) {
           state.ready = true
           webview.executeJavaScript(WEBVIEW_INJECT_SCRIPT).catch(() => {})
           state.injected = true
         }
+      }
+
+      // Log loading failures so we can diagnose issues with services
+      // like WhatsApp or Telegram that silently fail to load.
+      const onFailLoad = (event: Event) => {
+        const e = event as unknown as { errorCode: number; errorDescription: string; validatedURL: string }
+        // errorCode -3 is ERR_ABORTED which is normal during navigation
+        if (e.errorCode === -3) return
+        console.error(
+          `[${service.id}] Failed to load:`,
+          e.errorCode,
+          e.errorDescription,
+          e.validatedURL
+        )
+      }
+
+      webview.addEventListener('dom-ready', onDomReady)
+      webview.addEventListener('did-navigate', onDidNavigate)
+      webview.addEventListener('did-finish-load', onDidFinishLoad)
+      webview.addEventListener('did-fail-load', onFailLoad)
+      listenersAttached.current.add(service.id)
+
+      cleanups.push(() => {
+        webview.removeEventListener('dom-ready', onDomReady)
+        webview.removeEventListener('did-navigate', onDidNavigate)
+        webview.removeEventListener('did-finish-load', onDidFinishLoad)
+        webview.removeEventListener('did-fail-load', onFailLoad)
+        listenersAttached.current.delete(service.id)
       })
     })
+
+    return () => {
+      cleanups.forEach((fn) => fn())
+    }
   }, [enabledServices])
 
   // Handle reload-active-webview events from the keyboard shortcut hook
@@ -336,6 +421,45 @@ export default function WebViewContainer() {
     window.addEventListener('reload-active-webview', handleReload)
     return () => window.removeEventListener('reload-active-webview', handleReload)
   }, [activeServiceId])
+
+  // Handle reload-webview events (e.g. after clearing cache)
+  // Uses stop() + delayed loadURL to do a full fresh load
+  useEffect(() => {
+    const reloadWebview = (serviceId: string) => {
+      const state = webviewStates.current.get(serviceId)
+      if (!state?.element) return
+      const webview = state.element as Electron.WebviewTag
+      state.injected = false
+      state.ready = false
+      // Stop any in-progress navigation first, then reload after a brief delay
+      try { webview.stop() } catch { /* ignore */ }
+      const service = enabledServices.find((s) => s.id === serviceId)
+      const url = service?.url
+      setTimeout(() => {
+        try {
+          if (url) {
+            webview.loadURL(url)
+          } else {
+            webview.reload()
+          }
+        } catch { /* ignore ERR_ABORTED */ }
+      }, 500)
+    }
+
+    const handleCacheReload = (e: Event) => {
+      const detail = (e as CustomEvent).detail
+      if (!detail) return
+
+      if (detail.serviceId === 'all') {
+        webviewStates.current.forEach((_state, id) => reloadWebview(id))
+      } else {
+        reloadWebview(detail.serviceId)
+      }
+    }
+
+    window.addEventListener('reload-webview', handleCacheReload)
+    return () => window.removeEventListener('reload-webview', handleCacheReload)
+  }, [enabledServices])
 
   // Handle content extraction requests from the AI panel
   useEffect(() => {
@@ -390,8 +514,8 @@ export default function WebViewContainer() {
             }}
             src={service.url}
             partition={service.partition}
-            useragent={service.userAgent || CHROME_USER_AGENT}
-            allowpopups="true"
+            useragent={service.userAgent || undefined}
+            allowpopups={true}
             className="w-full h-full"
           />
         </div>

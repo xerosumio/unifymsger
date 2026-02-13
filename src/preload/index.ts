@@ -28,6 +28,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   aiSmartReply: (content: string) => ipcRenderer.invoke('ai-smart-reply', content),
   aiSearch: (query: string, content: string) => ipcRenderer.invoke('ai-search', query, content),
 
+  // Ollama model management
+  ollamaPullModel: (name: string) => ipcRenderer.invoke('ollama-pull-model', name),
+  ollamaCancelPull: () => ipcRenderer.invoke('ollama-cancel-pull'),
+  ollamaDeleteModel: (name: string) => ipcRenderer.invoke('ollama-delete-model', name),
+  ollamaServerStatus: () => ipcRenderer.invoke('ollama-server-status'),
+  onOllamaPullProgress: (callback: (data: { status: string; digest?: string; total?: number; completed?: number }) => void) =>
+    ipcRenderer.on('ollama-pull-progress', (_event, data) => callback(data)),
+
   // Favicon
   fetchFavicon: (url: string) => ipcRenderer.invoke('fetch-favicon', url),
 
@@ -40,6 +48,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Window
   saveWindowBounds: (bounds: { x: number; y: number; width: number; height: number }) =>
     ipcRenderer.send('save-window-bounds', bounds),
+
+  // Clear cache
+  clearServiceCache: (partition: string) => ipcRenderer.invoke('clear-service-cache', partition),
+  clearAllCache: () => ipcRenderer.invoke('clear-all-cache'),
 
   // Auto-update
   checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
@@ -56,7 +68,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onUpdateDownloaded: (callback: (data: { version: string; releaseDate: string }) => void) =>
     ipcRenderer.on('update-downloaded', (_event, data) => callback(data)),
   onUpdateError: (callback: (data: { message: string }) => void) =>
-    ipcRenderer.on('update-error', (_event, data) => callback(data))
+    ipcRenderer.on('update-error', (_event, data) => callback(data)),
+
+  // VPN / Outline
+  vpnConnect: (accessKey: string) => ipcRenderer.invoke('vpn-connect', accessKey),
+  vpnDisconnect: () => ipcRenderer.invoke('vpn-disconnect'),
+  vpnStatus: () => ipcRenderer.invoke('vpn-status'),
+  vpnSetService: (serviceId: string, enabled: boolean) =>
+    ipcRenderer.invoke('vpn-set-service', serviceId, enabled),
+  vpnSaveKey: (accessKey: string) => ipcRenderer.invoke('vpn-save-key', accessKey),
+  onReloadServiceWebview: (callback: (serviceId: string) => void) =>
+    ipcRenderer.on('reload-service-webview', (_event, serviceId) => callback(serviceId))
 })
 
 // Type declarations for window.electronAPI
